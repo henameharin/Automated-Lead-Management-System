@@ -1,0 +1,348 @@
+{
+  "name": "Automated Lead Management System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Lead Registration Form",
+        "formDescription": "Please fill in your details to help us understand your requirements. Our team will contact you soon.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name"
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Phone Number"
+            },
+            {
+              "fieldLabel": "Company Name"
+            },
+            {
+              "fieldLabel": "Customer Requirement",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8cf80ef1-c569-48cd-a744-3c887fcb2229",
+      "name": "On form submission",
+      "webhookId": "80ec33fe-4874-424b-8e3f-3b5771e8ccae"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk",
+          "mode": "list",
+          "cachedResultName": "Customer Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $json['Customer Name'] }}",
+            "Email": "={{ $json['Email Address'] }}",
+            "Phone": "={{ $json['Phone Number'] }}",
+            "Company": "={{ $json['Company Name'] }}",
+            "Requirement": "={{ $json['Customer Requirement'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requirement",
+              "displayName": "Requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "884ad81f-f0be-4e97-af14-7524133f92d8",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kxVZejAtMoQ0CfFo",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this customer lead:\n{{ JSON.stringify($json) }}\n\nIdentify:\n1. Lead Quality: Hot, Warm, or Cold.\n2. Customer Requirement Summary.\n3. Recommended Follow-up Action.\n4. Priority: High, Medium, or Low.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are an AI-powered Lead Management Assistant.\n\nAnalyze customer information professionally.\n\nIdentify:\n1. Lead Quality: Hot, Warm, or Cold.\n2. Customer Requirement Summary.\n3. Priority: High, Medium, or Low.\n4. Recommended Follow-up Action.\n\nGive a clear and structured response."
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "=Customer Name: {{ $json[\"Customer Name\"] }}\nEmail: {{ $json[\"Email Address\"] }}\nPhone: {{ $json[\"Phone Number\"] }}\nCompany: {{ $json[\"Company Name\"] }}\nRequirement: {{ $json[\"Customer Requirement\"] }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "56961cae-8554-4b11-a000-82d8083f62d9",
+      "name": "Basic LLM Chain",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-robotics-er-2-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        16
+      ],
+      "id": "a26921d8-92c2-4055-bfc6-44c4fd019b5e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4gYLHdKWQxJ873NH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk",
+          "mode": "list",
+          "cachedResultName": "Customer Leads Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLpkgABpOnch-V_hk_avhmN2Vo4xlvAaPEGhVVy23xk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "AI Analysis Report": "={{ $node[\"Basic LLM Chain\"].json[\"text\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Requirement",
+              "displayName": "Requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI Analysis Report",
+              "displayName": "AI Analysis Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        96
+      ],
+      "id": "e67eadfc-4dbc-4416-84fb-30edcc43a05f",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "kxVZejAtMoQ0CfFo",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "17b04e0c-5b11-46a5-b306-53586d4672f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1afe5e9117c51d6f567cb24d1a9b7474b417ae6a4c8674c907678317e7181453"
+  },
+  "nodeGroups": [],
+  "id": "HQgset7dcVNgv9bf",
+  "tags": []
+}
